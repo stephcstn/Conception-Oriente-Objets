@@ -33,6 +33,8 @@ public:
         delete cdr;
     }
 
+    // manque constructeur d'affectation pour la forme canonique
+
     const T getCar() const{
         return car;
     }
