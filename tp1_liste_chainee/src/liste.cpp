@@ -50,8 +50,7 @@ liste& liste::operator=(const liste& rhs) {
         curr = curr->next;
     }
     version = rhs.version;
-
-    return *this;
+   return *this;
 }
 
 
