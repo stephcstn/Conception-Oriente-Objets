@@ -6,8 +6,7 @@
 // IMPLÉMENTATION DE liste::Node
 // =========================================================
 
-Node::Node(int val, Node* nxt)
-    : value(val), next(nxt) {}
+Node::Node(int val, Node* nxt) : value(val), next(nxt) {}
 
 // =========================================================
 // IMPLÉMENTATION DE liste
@@ -27,6 +26,34 @@ liste::~liste() {
     count = 0;
     ++version;
 }
+
+liste::liste(const liste& rhs) : head(nullptr), tail(nullptr), count(0), version(0) 
+{
+    Node* curr = rhs.head;
+    while (curr != nullptr) {
+        add(curr->value);
+        curr = curr->next;
+    }
+    version = rhs.version;
+}
+
+liste& liste::operator=(const liste& rhs) {
+    if (this == &rhs) {
+        return *this;
+    }
+
+    clear();
+
+    Node* curr = rhs.head;
+    while (curr != nullptr) {
+        add(curr->value);
+        curr = curr->next;
+    }
+    version = rhs.version;
+
+    return *this;
+}
+
 
 void liste::add(const int& val) {
     Node* new_node = new Node(val);

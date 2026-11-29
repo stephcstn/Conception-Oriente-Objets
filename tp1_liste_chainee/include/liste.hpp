@@ -15,11 +15,11 @@ private:
     int version;
 
 public:
+    // Forme canonique
     liste();
     ~liste();
-
-    liste(const liste&);
-    liste& operator=(const liste&); 
+    liste(const liste& rhs);
+    liste& operator=(const liste& rhs); 
 
     void add(const int& val);
     size_t size() const;
