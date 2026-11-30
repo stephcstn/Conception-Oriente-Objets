@@ -1,34 +1,87 @@
 #pragma once
-#include <list>
+#include <string>
+#include <vector>
+#include <functional>
 
-class Command{
-    list<string> alias;
-    string name;
-    int args;
-    string description;
-    string bRequired;
-    string bImmediate;
-    string fargs;
-    string fdevUser;
+class Command {
+private:
+    std::string name;
+    std::vector<std::string> Alias;
+    std::size_t nbArgs;
+    std::string description;
+    bool required;
+    bool immediate;
+    std::function<void(const std::vector<std::string>&)> fargs;
+    std::function<void()> fdevUser;
 
-    public:
-    Command(const string alias);
+public:
+    Command(const std::string& name,
+            const std::vector<std::string>& Alias,
+            std::size_t nbArgs,
+            const std::string& description,
+            bool required,
+            bool immediate,
+            std::function<void(const std::vector<std::string>&)> fargs,
+            std::function<void()> fdevUser = nullptr);
 
-}
+    virtual ~Command() = default;
 
-class Target{
-    string name;
+    const std::string& getName() const;
+    const std::vector<std::string>& getAlias() const;
+    std::size_t getNbArgs() const;
+    const std::string& getDescription() const;
+    bool isRequired() const;
+    bool isImmediate() const;
 
-    public:
-    Target(const string name);
-}
+    void appliquerArgs(const std::vector<std::string>& args);
+    void appliquerTraitement();
+    virtual void afficherAide() const;
+};
 
-class Parsing{
+class Targets {
+private:
+    std::string name;
+    std::string description;
+    bool isEmpty;
+    std::vector<std::string> values;
+
+public:
+    Targets(const std::string& name,
+            const std::string& description,
+            bool isEmpty = false);
+
+    const std::string& getName() const;
+    const std::string& getDescription() const;
+    bool isEmpty() const;
+
+    void addTarget(const std::string& target);
+    const std::vector<std::string>& getTargets() const;
+};
+
+class Parsing {
+private:
     std::vector<Command> commands;
-    std::vector<Target> targets;
+    Targets targets;
 
-    public:
-    Parsing();
-    void parse(int argc, char **argv);
-}
+public:
+    explicit Parsing(const Targets& targets);
 
+    void addCommand(const std::string& name,
+                    const std::vector<std::string>& Alias,
+                    std::size_t nbArgs,
+                    const std::string& description,
+                    bool required,
+                    bool immediate,
+                    std::function<void(const std::vector<std::string>&)> fargs,
+                    std::function<void()> fdevUser = nullptr);
+
+    bool isPresent(const std::string& nameOrAlias) const;
+    const Targets& getTargets() const;
+    bool parser(const std::string& line);
+};
+
+class Help : public Command {
+public:
+    Help(const std::vector<Command>& commands, const Targets& targets);
+    void afficherAide() const override;
+};
