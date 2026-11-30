@@ -1,5 +1,6 @@
 #include <cstddef>
 #include <ostream>
+#include <iostream>
 #pragma once
 
 template <typename T>
@@ -58,7 +59,8 @@ public:
         if (this == &rhs){
             return *this;
         }
-        mllist<T> *cdr_tmp = new mllist<T>(rhs.getCdr());
+
+        mllist<T> *cdr_tmp = (rhs.cdr != nullptr) ? new mllist<T>(*rhs.cdr) : nullptr;
 
         delete cdr;
 
@@ -69,24 +71,28 @@ public:
         return *this;
     }
 
-    bool operator==(const mllist<T> &rhs){
-        if (this == rhs){
-            return true;
-        }
-
-        if (lenght != rhs.lenght){
-            return false;
-        }
-        const mllist<T> *current_this = this;
-        const mllist<T> *current_rhs = rhs;
-        for (int i = 0 ; i < lenght ; i++){
-            if (current_this.getCar() != current_rhs.getCar()){
-                return false;
-            }
-        }
-
+    bool operator==(const mllist<T> &rhs) const {
+    if (this == &rhs) {
         return true;
     }
+
+    if (lenght != rhs.lenght) {
+        return false;
+    }
+
+    const mllist<T> *current_this = this;
+    const mllist<T> *current_rhs = &rhs;
+
+    for (size_t i = 0; i < lenght; i++) {
+        if (current_this->getCar() != current_rhs->getCar()) {
+            return false;
+        }
+        current_this = &(current_this->getCdr());
+        current_rhs = &(current_rhs->getCdr());
+    }
+
+    return true;
+}
 
     mllist<T> operator+(const T &rhs) const {
         return mllist<T>(rhs, *this);
@@ -130,28 +136,29 @@ public:
             if (rhs.count() == 0) {
                 return rhs;
             }
-
             if (rhs.getCdr().search(rhs.getCar()) != -1) {
                 return unionList(rhs.getCdr());
             }
             return mllist<T>(rhs.getCar(), unionList(rhs.getCdr()));
         }
 
-        if (getCdr().search(getCar()) != -1){
+        // Ignorer getCar() s'il apparaît plus loin dans *this OU dans rhs
+        if (getCdr().search(getCar()) != -1 || rhs.search(getCar()) != -1) {
             return getCdr().unionList(rhs);
         }
-        return mllist<T>(getCar(), getCdr().unionList(rhs)); 
+        return mllist<T>(getCar(), getCdr().unionList(rhs));
     }
+
     class mllist_it{
         private:
         const mllist<T> *current;
 
         public:
         mllist_it():current(nullptr){};
-        mllist_it(const mllist<T> &rhs):current(&rhs){};
+        mllist_it(const mllist<T> *rhs):current(rhs){};
 
         mllist_it& operator++(){
-            if (current != nullptr && current->count() > 0){
+            if (current != nullptr){
                 current = &(current->getCdr());
             }
             return *this;
@@ -182,8 +189,11 @@ public:
         }
     };
 
-    mllist_it begin() const{
-        return mllist_it(*this);
+    mllist_it begin() const {
+        if (isEmpty()) {
+            return end();
+        }
+        return mllist_it(this);
     }
 
     mllist_it end() const{
