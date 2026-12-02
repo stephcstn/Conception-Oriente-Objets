@@ -10,6 +10,7 @@
 #include <ctime>
 #include <stdexcept>
 #include <type_traits>
+#include <./src/chrono.cpp>
 
 template <typename T>
 
@@ -252,7 +253,8 @@ class ltree{
     }
 
     void loadFile(const std::string &FilePath) {
-        auto debut = std::chrono::high_resolution_clock::now();
+        Chrono chrono = new Chrono();
+        chrono.start();
 
         std::ifstream dicoFile(FilePath);
 
@@ -269,8 +271,8 @@ class ltree{
             }
         }
 
-        auto fin = std::chrono::high_resolution_clock::now();
-        auto temps = std::chrono::duration_cast<std::chrono::milliseconds>(fin - debut).count();
+        chrono.stop();
+        long long temps = chrono.getElapsed();
         std::cerr << "Temps chargement dico : " << temps << " ms" << std::endl;
     }
 };
@@ -325,7 +327,8 @@ class Boggle{
     }
 
     std::set<std::string> findWords() const {
-        auto debut = std::chrono::high_resolution_clock::now();
+        Chrono chrono = new Chrono();
+        chrono.start();
 
         std::set<std::string> resultats;
         for (size_t i = 0; i < grid.nb_width(); ++i) {
@@ -334,8 +337,8 @@ class Boggle{
             }
         }
 
-        auto fin = std::chrono::high_resolution_clock::now();
-        auto temps = std::chrono::duration_cast<std::chrono::milliseconds>(fin - debut).count();
+        chrono.stop();
+        long long temps = chrono.getElapsed();
         std::cerr << "Temps chargement Trouver Mots : " << temps << " ms" << std::endl;
 
         return resultats;
