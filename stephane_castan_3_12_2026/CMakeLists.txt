@@ -1,26 +1,27 @@
 cmake_minimum_required(VERSION 3.20)
-project(TP_BOGGLE)
+project(TP_CHRONO)
 
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(GNUInstallDirs)
 
-
 set(HEADERS
-    "include/chrono.hpp" 
+    "include/chrono.hpp"
 )
 
-set(SOURCES # attention pas de main.c!
+set(SOURCES # attention pas de main.cpp !
     "src/chrono.cpp"
 )
 
-target_include_directories(appexe PUBLIC "include") # pour retrouver fibo
+add_executable(appexe "src/main.cpp" ${SOURCES})
+target_include_directories(appexe PUBLIC "include")
 
-## parties des tests
+## Partie des tests
 
 enable_testing()
 
-# on cherche la dépendance Google Test (gtest) pour les tests unitaires
+# On cherche la dépendance Google Test (gtest) pour les tests unitaires
 find_package(GTest QUIET)
 if (NOT GTest_FOUND)
     message(STATUS "Google Test not found, downloading...")
@@ -38,9 +39,9 @@ else()
     message(STATUS "Google Test found")
 endif()
 
-add_executable(boggle_tests "tests/boggle_tests.cpp" ${SOURCES}) //a changer
-target_include_directories(boggle_tests PRIVATE include)
-target_link_libraries(boggle_tests PRIVATE GTest::gtest GTest::gtest_main)
+add_executable(chrono_tests "tests/test_chrono.cpp" ${SOURCES})
+target_include_directories(chrono_tests PRIVATE include)
+target_link_libraries(chrono_tests PRIVATE GTest::gtest GTest::gtest_main)
 
 include(GoogleTest)
-gtest_discover_tests(boggle_tests)
+gtest_discover_tests(chrono_tests)
